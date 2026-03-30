@@ -51,7 +51,7 @@ public class BaseCategoryServiceImpl extends ServiceImpl<BaseCategory1Mapper, Ba
 					List<BaseCategoryView> baseCategoryViewList1=V;
 
 					JSONObject jsonObject1 = new JSONObject();
-					jsonObject1.put("category1Id",category1Id);
+					jsonObject1.put("categoryId",category1Id);
 					jsonObject1.put("categoryName",baseCategoryViewList1.get(0).getCategory1Name());
 
 
@@ -63,18 +63,18 @@ public class BaseCategoryServiceImpl extends ServiceImpl<BaseCategory1Mapper, Ba
 						Long category2Id=k1;
 						List<BaseCategoryView> baseCategoryViewList2=v1;
 						JSONObject jsonObject2 = new JSONObject();
-						jsonObject2.put("category2Id",category2Id);
-						jsonObject2.put("category2Name",baseCategoryViewList2.get(0).getCategory2Name());
+						jsonObject2.put("categoryId",category2Id);
+						jsonObject2.put("categoryName",baseCategoryViewList2.get(0).getCategory2Name());
 
 
 						List<JSONObject> categoryChild3 = baseCategoryViewList2.stream().map(BaseCategoryView -> {
 									JSONObject jsonObject3 = new JSONObject();
-									jsonObject3.put("category2Id", BaseCategoryView.getCategory3Id());
-									jsonObject3.put("category2Id", BaseCategoryView.getCategory3Name());
+									jsonObject3.put("categoryId", BaseCategoryView.getCategory3Id());
+									jsonObject3.put("categoryName", BaseCategoryView.getCategory3Name());
 									return jsonObject3;
 								}
 						).collect(Collectors.toList());
-						jsonObject2.put("categoryChild3",categoryChild3);
+						jsonObject2.put("categoryChild",categoryChild3);
 						categoryChild2.add(jsonObject2);
 
 					});
