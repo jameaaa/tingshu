@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/tingshu-parent/common/common-log/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/common/common-util/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/common/rabbit-util/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/common/service-util/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/common/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/common/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/model/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/server-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service-client/service-account-client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service-client/service-album-client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service-client/service-order-client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service-client/service-search-client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service-client/service-system-client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service-client/service-user-client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service-client/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service-client/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-account/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-album/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-comment/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-dispatch/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-live/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-order/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-payment/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-search/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/service-user/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tingshu-parent/src/main/resources" charset="UTF-8" />
+  </component>
+</project>
