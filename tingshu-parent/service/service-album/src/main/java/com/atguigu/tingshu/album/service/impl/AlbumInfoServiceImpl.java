@@ -3,14 +3,21 @@ package com.atguigu.tingshu.album.service.impl;
 import com.atguigu.tingshu.album.mapper.AlbumAttributeValueMapper;
 import com.atguigu.tingshu.album.mapper.AlbumInfoMapper;
 import com.atguigu.tingshu.album.mapper.AlbumStatMapper;
+import com.atguigu.tingshu.album.mapper.TrackInfoMapper;
 import com.atguigu.tingshu.album.service.AlbumAttributeValueService;
 import com.atguigu.tingshu.album.service.AlbumInfoService;
 import com.atguigu.tingshu.common.constant.SystemConstant;
+import com.atguigu.tingshu.common.execption.GuiguException;
 import com.atguigu.tingshu.model.album.AlbumAttributeValue;
 import com.atguigu.tingshu.model.album.AlbumInfo;
 import com.atguigu.tingshu.model.album.AlbumStat;
+import com.atguigu.tingshu.model.album.TrackInfo;
+import com.atguigu.tingshu.query.album.AlbumInfoQuery;
 import com.atguigu.tingshu.vo.album.AlbumAttributeValueVo;
 import com.atguigu.tingshu.vo.album.AlbumInfoVo;
+import com.atguigu.tingshu.vo.album.AlbumListVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -38,6 +45,9 @@ public class AlbumInfoServiceImpl extends ServiceImpl<AlbumInfoMapper, AlbumInfo
 
 	@Autowired
 	private AlbumAttributeValueService albumAttributeValueService;
+
+	@Autowired
+	private TrackInfoMapper trackInfoMapper;
 
 	@Transactional
 	@Override
@@ -84,6 +94,71 @@ public class AlbumInfoServiceImpl extends ServiceImpl<AlbumInfoMapper, AlbumInfo
 		this.saveAlbumStat(albumInfo.getId(),SystemConstant.ALBUM_STAT_BROWSE);
 		this.saveAlbumStat(albumInfo.getId(),SystemConstant.ALBUM_STAT_COMMENT);
 	}
+
+	@Override
+	public Page<AlbumListVo> selectAlumPage(Page<AlbumListVo> pageParam, AlbumInfoQuery albumInfoQuery) {
+		return albumInfoMapper.selectUserAlbumPage(pageParam,albumInfoQuery);
+	}
+
+	@Override
+	public void removeAlbumInfo(String removeId) {
+//		1如果该专辑下有声音不能删
+		LambdaQueryWrapper<TrackInfo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+		lambdaQueryWrapper.eq(TrackInfo::getAlbumId,removeId);
+		Long count = trackInfoMapper.selectCount(lambdaQueryWrapper);
+		if (count>0)
+			throw new  GuiguException(400,"该专辑下存在声音!");
+//		2.1删除专辑基本信息
+		albumInfoMapper.deleteById(removeId);
+//		2.3删除专辑标签名称和标签值数据
+		LambdaQueryWrapper<AlbumAttributeValue> lambdaQueryWrapper1 = new LambdaQueryWrapper<>();
+		lambdaQueryWrapper1.eq(AlbumAttributeValue::getAlbumId,removeId);
+		albumAttributeValueMapper.delete(lambdaQueryWrapper1);
+//		2，3删除专辑状态stat
+		LambdaQueryWrapper<AlbumStat> lambdaQueryWrapper2 = new LambdaQueryWrapper<>();
+		lambdaQueryWrapper2.eq(AlbumStat::getAlbumId,removeId);
+		albumStatMapper.delete(lambdaQueryWrapper2);
+	}
+
+	@Override
+	public AlbumInfo getAlbumInfo(Long albumId) {
+//		1根据专辑id获取基本的专辑信息
+		AlbumInfo albumInfo = albumInfoMapper.selectById(albumId);
+//		2根据专辑id获取标签属性
+		LambdaQueryWrapper<AlbumAttributeValue> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+		lambdaQueryWrapper.eq(AlbumAttributeValue::getAlbumId,albumId);
+		List<AlbumAttributeValue> albumAttributeValues = albumAttributeValueMapper.selectList(lambdaQueryWrapper);
+
+//		3把获取标签数据的list集合封装到专辑对象里
+		albumInfo.setAlbumAttributeValueVoList(albumAttributeValues);
+
+		return albumInfo;
+	}
+
+	@Transactional
+	@Override
+	public void updateAlbumInfo(Long albumId, AlbumInfoVo albumInfoVo) {
+//		1根据专辑id修改专辑信息
+		AlbumInfo albumInfo = albumInfoMapper.selectById(albumId);
+		BeanUtils.copyProperties(albumInfoVo,albumInfo);
+		albumInfoMapper.updateById(albumInfo);
+//		2.删掉专辑id对应的标签名称和信息
+		LambdaQueryWrapper<AlbumAttributeValue> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+		lambdaQueryWrapper.eq(AlbumAttributeValue::getAlbumId,albumId);
+		albumAttributeValueMapper.delete(lambdaQueryWrapper);
+//		3.添加新的专辑标签
+
+		List<AlbumAttributeValueVo> list = albumInfoVo.getAlbumAttributeValueVoList();
+		if (!CollectionUtils.isEmpty(list)){
+			list.stream().forEach(albumAttributeValueVo -> {
+				AlbumAttributeValue albumAttributeValue = new AlbumAttributeValue();
+				BeanUtils.copyProperties(albumAttributeValueVo,albumAttributeValue);
+				albumAttributeValue.setAlbumId(albumId);
+				albumAttributeValueMapper.insert(albumAttributeValue);
+			});
+		}
+	}
+
 	public void saveAlbumStat(Long albumId,String statType){
 		AlbumStat albumStat = new AlbumStat();
 		albumStat.setAlbumId(albumId);

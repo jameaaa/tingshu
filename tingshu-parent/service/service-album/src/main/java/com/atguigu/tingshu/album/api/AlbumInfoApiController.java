@@ -2,14 +2,15 @@ package com.atguigu.tingshu.album.api;
 
 import com.atguigu.tingshu.album.service.AlbumInfoService;
 import com.atguigu.tingshu.common.result.Result;
+import com.atguigu.tingshu.model.album.AlbumInfo;
+import com.atguigu.tingshu.query.album.AlbumInfoQuery;
 import com.atguigu.tingshu.vo.album.AlbumInfoVo;
+import com.atguigu.tingshu.vo.album.AlbumListVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "专辑管理")
 @RestController
@@ -20,6 +21,34 @@ public class AlbumInfoApiController {
 	@Autowired
 	private AlbumInfoService albumInfoService;
 
+	@PutMapping("updateAlbumInfo/{albumId}")
+	public Result updateAlbumInfo(@PathVariable Long albumId,
+								  @RequestBody @Validated AlbumInfoVo albumInfoVo){
+		albumInfoService.updateAlbumInfo(albumId,albumInfoVo);
+		return Result.ok();
+	}
+
+	@GetMapping("getAlbumInfo/{albumId}")
+	public Result<AlbumInfo> getAlbumInfo(@PathVariable Long albumId){
+		AlbumInfo albumInfo =albumInfoService.getAlbumInfo(albumId);
+		return Result.ok(albumInfo);
+	}
+
+	@DeleteMapping("removeAlbumInfo/{removeId}")
+	public Result removeAlbumInfo(@PathVariable String removeId){
+		albumInfoService.removeAlbumInfo(removeId);
+		return Result.ok();
+	}
+
+	@PostMapping("findUserAlbumPage/{page}/{limit}")
+	public Result findUserAlbumPage(@PathVariable Long page,
+									@PathVariable Long limit,
+									@RequestBody AlbumInfoQuery albumInfoQuery){
+		Page<AlbumListVo> pageParam = new Page<>(page, limit);
+		albumInfoQuery.setUserId(1l);
+		Page<AlbumListVo> result = albumInfoService.selectAlumPage(pageParam,albumInfoQuery);
+		return Result.ok(result);
+	}
 
 	@PostMapping("saveAlbumInfo")
 	public Result saveAlbumInfo(@RequestBody @Validated AlbumInfoVo albumInfoVo){
