@@ -84,4 +84,9 @@ public class BaseCategoryServiceImpl extends ServiceImpl<BaseCategory1Mapper, Ba
 				);
 		return finallist;
 	}
+
+	@Override
+	public List<BaseAttribute> findAttribute(Long category1Id) {
+		return baseAttributeMapper.selectAttribute(category1Id);
+	}
 }

@@ -41,5 +41,11 @@ public class BaseCategoryApiController {
 
 		return Result.ok(list);
 	}
+
+	@GetMapping("findAttribute/{category1Id}")
+	public Result findAttribute(@PathVariable Long category1Id){
+		List<BaseAttribute> list = baseCategoryService.findAttribute(category1Id);
+		return Result.ok(list);
+	}
 }
 
