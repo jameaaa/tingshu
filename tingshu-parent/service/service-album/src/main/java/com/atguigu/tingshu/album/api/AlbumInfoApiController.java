@@ -2,15 +2,20 @@ package com.atguigu.tingshu.album.api;
 
 import com.atguigu.tingshu.album.service.AlbumInfoService;
 import com.atguigu.tingshu.common.result.Result;
+import com.atguigu.tingshu.common.util.AuthContextHolder;
 import com.atguigu.tingshu.model.album.AlbumInfo;
 import com.atguigu.tingshu.query.album.AlbumInfoQuery;
 import com.atguigu.tingshu.vo.album.AlbumInfoVo;
 import com.atguigu.tingshu.vo.album.AlbumListVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Tag(name = "专辑管理")
 @RestController
@@ -20,6 +25,14 @@ public class AlbumInfoApiController {
 
 	@Autowired
 	private AlbumInfoService albumInfoService;
+
+	@Operation(summary = "查询所有专辑接口")
+	@GetMapping("findUserAllAlbumList")
+	public Result findUserAllAlbumList(){
+		Long userId = 1l;
+		List<AlbumInfo> result = albumInfoService.findUserAllAlbumList(userId);
+		return Result.ok(result);
+	}
 
 	@PutMapping("updateAlbumInfo/{albumId}")
 	public Result updateAlbumInfo(@PathVariable Long albumId,

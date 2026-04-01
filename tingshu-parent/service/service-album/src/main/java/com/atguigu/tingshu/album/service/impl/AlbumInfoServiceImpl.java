@@ -159,6 +159,20 @@ public class AlbumInfoServiceImpl extends ServiceImpl<AlbumInfoMapper, AlbumInfo
 		}
 	}
 
+	@Override
+	public List<AlbumInfo> findUserAllAlbumList(Long userId) {
+		Page<AlbumInfo> albumInfoPage = new Page<>(1, 100);
+
+		LambdaQueryWrapper<AlbumInfo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+		lambdaQueryWrapper.eq(AlbumInfo::getUserId,userId);
+		lambdaQueryWrapper.select(AlbumInfo::getId,AlbumInfo::getAlbumTitle);
+		Page<AlbumInfo> albumInfoPage1 = albumInfoMapper.selectPage(albumInfoPage, lambdaQueryWrapper);
+
+		List<AlbumInfo> records = albumInfoPage1.getRecords();
+
+		return records;
+	}
+
 	public void saveAlbumStat(Long albumId,String statType){
 		AlbumStat albumStat = new AlbumStat();
 		albumStat.setAlbumId(albumId);
