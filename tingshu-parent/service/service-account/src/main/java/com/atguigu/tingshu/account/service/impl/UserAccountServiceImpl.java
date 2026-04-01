@@ -16,4 +16,10 @@ public class UserAccountServiceImpl extends ServiceImpl<UserAccountMapper, UserA
 	@Autowired
 	private UserAccountMapper userAccountMapper;
 
+	@Override
+	public void initUserAccount(Long userid) {
+		UserAccount userAccount = new UserAccount();
+		userAccount.setUserId(userid);
+		userAccountMapper.insert(userAccount);
+	}
 }
