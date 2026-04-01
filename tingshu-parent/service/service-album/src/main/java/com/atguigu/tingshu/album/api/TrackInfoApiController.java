@@ -3,6 +3,7 @@ package com.atguigu.tingshu.album.api;
 import com.atguigu.tingshu.album.service.TrackInfoService;
 import com.atguigu.tingshu.album.service.VodService;
 import com.atguigu.tingshu.common.result.Result;
+import com.atguigu.tingshu.model.album.TrackInfo;
 import com.atguigu.tingshu.query.album.TrackInfoQuery;
 import com.atguigu.tingshu.vo.album.TrackInfoVo;
 import com.atguigu.tingshu.vo.album.TrackListVo;
@@ -33,6 +34,7 @@ public class TrackInfoApiController {
 	@Operation(summary = "新增声音")
 	@PostMapping("saveTrackInfo")
 	public Result saveTrackInfo(@RequestBody @Validated TrackInfoVo trackInfoVo){
+
 		trackInfoService.saveTrackInfo(trackInfoVo);
 		return Result.ok();
 	}
@@ -56,6 +58,7 @@ public class TrackInfoApiController {
 
 		// 分页参数
 		Page<TrackListVo> pageParam = new Page<>(page, limit);
+		pageParam.setSearchCount(false);
 
 		// 查询
 		IPage<TrackListVo> resultPage =
@@ -64,6 +67,29 @@ public class TrackInfoApiController {
 		// 返回
 		return Result.ok(resultPage);
 	}
+
+	@DeleteMapping("removeTrackInfo/{id}")
+	public Result removeTrackInfo(@PathVariable Long id) {
+		trackInfoService.removeTrackInfo(id);
+		return Result.ok();
+	}
+
+	@GetMapping("getTrackInfo/{trackId}")
+	public Result getTrackInfo(@PathVariable("trackId") Long trackId) {
+		System.out.println("进入 getTrackInfo 接口");
+		TrackInfo trackInfo = trackInfoService.getById(trackId);
+		return Result.ok(trackInfo);
+	}
+
+//	修改声音
+	@PutMapping("updateTrackInfo/{trackId}")
+	public Result updateTrackInfo(@PathVariable("trackId") Long trackId,
+								  @RequestBody @Validated TrackInfoVo trackInfoVo) {
+		trackInfoService.updateTrackInfo(trackId,trackInfoVo);
+		return Result.ok();
+	}
+
+
 
 }
 

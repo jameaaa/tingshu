@@ -13,4 +13,8 @@ public interface TrackInfoService extends IService<TrackInfo> {
     void saveTrackInfo(TrackInfoVo trackInfoVo);
 
     IPage<TrackListVo> findUserTrackPage(Page<TrackListVo> pageParam, TrackInfoQuery trackInfoQuery);
+
+    void removeTrackInfo(Long id);
+
+    void updateTrackInfo(Long trackId, TrackInfoVo trackInfoVo);
 }

@@ -10,4 +10,6 @@ public interface VodService {
     Map<String, Object> uploadTrack(MultipartFile file);
 
     TrackMediaInfoVo getmediaInfoByFileId(String mediaFileId);
+
+    void removeTrack(String mediaFileId);
 }
