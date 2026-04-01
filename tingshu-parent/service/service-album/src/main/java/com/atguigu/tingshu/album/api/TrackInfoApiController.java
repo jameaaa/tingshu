@@ -1,5 +1,6 @@
 package com.atguigu.tingshu.album.api;
 
+import com.atguigu.tingshu.album.login.GuiguLogin;
 import com.atguigu.tingshu.album.service.TrackInfoService;
 import com.atguigu.tingshu.album.service.VodService;
 import com.atguigu.tingshu.common.result.Result;
@@ -46,6 +47,7 @@ public class TrackInfoApiController {
 		return Result.ok(map);
 	}
 
+	@GuiguLogin
 	@Operation(summary = "获取当前用户声音分页列表")
 	@PostMapping("/findUserTrackPage/{page}/{limit}")
 	public Result<IPage<TrackListVo>> findUserTrackPage(
