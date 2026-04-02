@@ -7,6 +7,7 @@ import com.atguigu.tingshu.model.album.BaseAttribute;
 import com.atguigu.tingshu.model.album.BaseCategory1;
 import com.atguigu.tingshu.model.album.BaseCategory2;
 import com.atguigu.tingshu.model.album.BaseCategoryView;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -88,5 +89,12 @@ public class BaseCategoryServiceImpl extends ServiceImpl<BaseCategory1Mapper, Ba
 	@Override
 	public List<BaseAttribute> findAttribute(Long category1Id) {
 		return baseAttributeMapper.selectAttribute(category1Id);
+	}
+
+//	根据三级id获取一级二级id
+	@Override
+	public BaseCategoryView getCategoryView(Long category3Id) {
+		BaseCategoryView baseCategoryView = baseCategoryViewMapper.selectById(category3Id);
+		return baseCategoryView;
 	}
 }

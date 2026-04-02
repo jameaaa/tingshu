@@ -28,6 +28,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -171,6 +172,20 @@ public class AlbumInfoServiceImpl extends ServiceImpl<AlbumInfoMapper, AlbumInfo
 		List<AlbumInfo> records = albumInfoPage1.getRecords();
 
 		return records;
+	}
+
+	@Override
+	public Map<String, Object> getAlbumInfoStat(Long albumId) {
+		return albumStatMapper.getAlbumInfoStat(albumId);
+	}
+
+//	获取专辑属性列表
+	@Override
+	public List<AlbumAttributeValue> findAlbumAttributeValueByAlbumId(Long albumId) {
+		LambdaQueryWrapper<AlbumAttributeValue> wrapper = new LambdaQueryWrapper<>();
+		wrapper.eq(AlbumAttributeValue::getAlbumId,albumId);
+		List<AlbumAttributeValue> albumAttributeValues = albumAttributeValueMapper.selectList(wrapper);
+		return albumAttributeValues;
 	}
 
 	public void saveAlbumStat(Long albumId,String statType){

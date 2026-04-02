@@ -1,8 +1,15 @@
 package com.atguigu.tingshu.user.api;
 
+import com.atguigu.tingshu.common.result.Result;
+import com.atguigu.tingshu.model.user.UserInfo;
 import com.atguigu.tingshu.user.service.UserInfoService;
+import com.atguigu.tingshu.vo.user.UserInfoVo;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,6 +21,25 @@ public class UserInfoApiController {
 
 	@Autowired
 	private UserInfoService userInfoService;
+
+//	**
+//			* 根据用户Id获取用户信息
+// * @param userId
+// * @return
+//		 */
+	@Operation(summary = "根据用户id获取用户信息")
+	@GetMapping("getUserInfoVo/{userId}")
+	public Result<UserInfoVo> getUserInfoVo(@PathVariable Long userId) {
+
+		UserInfo userInfo = userInfoService.getById(userId);
+
+		// 创建UserInfoVo 对象
+		UserInfoVo userInfoVo = new UserInfoVo();
+		// 属性拷贝
+		BeanUtils.copyProperties(userInfo,userInfoVo);
+
+		return Result.ok(userInfoVo);
+	}
 
 }
 

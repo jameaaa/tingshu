@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.atguigu.tingshu.album.service.BaseCategoryService;
 import com.atguigu.tingshu.common.result.Result;
 import com.atguigu.tingshu.model.album.BaseAttribute;
+import com.atguigu.tingshu.model.album.BaseCategoryView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,15 @@ public class BaseCategoryApiController {
 	public Result findAttribute(@PathVariable Long category1Id){
 		List<BaseAttribute> list = baseCategoryService.findAttribute(category1Id);
 		return Result.ok(list);
+	}
+
+//远程调用：根据三级分类id获取一级分类id
+	@Operation(summary = "通过三级分类id查询分类信息")
+	@GetMapping("getCategoryView/{category3Id}")
+	public Result<BaseCategoryView>  getCategoryView(@PathVariable Long category3Id){
+		//因为视图，id就是三级分类id
+		BaseCategoryView baseCategoryView = baseCategoryService.getCategoryView(category3Id);
+		return Result.ok(baseCategoryView) ;
 	}
 }
 

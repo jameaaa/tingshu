@@ -3,6 +3,7 @@ package com.atguigu.tingshu.album.api;
 import com.atguigu.tingshu.album.service.AlbumInfoService;
 import com.atguigu.tingshu.common.result.Result;
 import com.atguigu.tingshu.common.util.AuthContextHolder;
+import com.atguigu.tingshu.model.album.AlbumAttributeValue;
 import com.atguigu.tingshu.model.album.AlbumInfo;
 import com.atguigu.tingshu.query.album.AlbumInfoQuery;
 import com.atguigu.tingshu.vo.album.AlbumInfoVo;
@@ -16,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Tag(name = "专辑管理")
 @RestController
@@ -41,6 +43,7 @@ public class AlbumInfoApiController {
 		return Result.ok();
 	}
 
+//	根据专辑id获取专辑信息
 	@GetMapping("getAlbumInfo/{albumId}")
 	public Result<AlbumInfo> getAlbumInfo(@PathVariable Long albumId){
 		AlbumInfo albumInfo =albumInfoService.getAlbumInfo(albumId);
@@ -69,5 +72,22 @@ public class AlbumInfoApiController {
 		return Result.ok();
 	}
 
+	//远程调用：根据专辑id获取四个统计数据
+	@GetMapping("getAlbumInfoStat/{albumId}")
+	public Result getAlbumInfoStat(@PathVariable Long albumId) {
+		Map<String,Object> map = albumInfoService.getAlbumInfoStat(albumId);
+		return Result.ok(map);
+	}
+
+//	 根据专辑Id 获取到专辑属性列表
+	@Operation(summary = "获取专辑属性值列表")
+	@GetMapping("findAlbumAttributeValue/{albumId}")
+	public Result<List<AlbumAttributeValue>>
+	findAlbumAttributeValue(@PathVariable Long albumId) {
+		// 获取到专辑属性集合
+		List<AlbumAttributeValue> albumAttributeValueList =
+				albumInfoService.findAlbumAttributeValueByAlbumId(albumId);
+		return Result.ok(albumAttributeValueList);
+	}
 }
 
