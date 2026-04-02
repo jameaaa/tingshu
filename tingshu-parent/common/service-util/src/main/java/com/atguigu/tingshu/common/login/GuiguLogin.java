@@ -1,4 +1,4 @@
-package com.atguigu.tingshu.album.login;
+package com.atguigu.tingshu.common.login;
 
 
 import java.lang.annotation.ElementType;

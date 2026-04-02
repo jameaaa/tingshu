@@ -1,13 +1,13 @@
-package com.atguigu.tingshu.album.login;
+package com.atguigu.tingshu.common.login;
 
 import com.atguigu.tingshu.common.execption.GuiguException;
 import com.atguigu.tingshu.common.result.ResultCodeEnum;
+import com.atguigu.tingshu.common.util.AuthContextHolder;
 import com.atguigu.tingshu.model.user.UserInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
@@ -23,7 +23,7 @@ public class GuiGuLoginAspect {
     private RedisTemplate redisTemplate;
 
     @Around("execution(* com.atguigu.tingshu.*.api.*.*(..)) &&@annotation(guiguLogin)")
-    public Object login(ProceedingJoinPoint proceedingJoinPoint,GuiguLogin guiguLogin) throws Throwable{
+    public Object login(ProceedingJoinPoint proceedingJoinPoint, GuiguLogin guiguLogin) throws Throwable{
         RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
         ServletRequestAttributes attributes = (ServletRequestAttributes) requestAttributes;
         HttpServletRequest request = attributes.getRequest();
@@ -39,12 +39,15 @@ public class GuiGuLoginAspect {
             if (userInfo==null){
                 throw new GuiguException(ResultCodeEnum.LOGIN_AUTH);
             }
+            if (userInfo!=null)
+                AuthContextHolder.setUserId(userInfo.getId());
+
             Object obj=proceedingJoinPoint.proceed();
             return obj;
 
-        }else {
-            Object obj=proceedingJoinPoint.proceed();
-            return obj;
         }
+        Object obj=proceedingJoinPoint.proceed();
+        return obj;
+
     }
 }
