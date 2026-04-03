@@ -3,10 +3,7 @@ package com.atguigu.tingshu.album.service.impl;
 import com.alibaba.fastjson.JSONObject;
 import com.atguigu.tingshu.album.mapper.*;
 import com.atguigu.tingshu.album.service.BaseCategoryService;
-import com.atguigu.tingshu.model.album.BaseAttribute;
-import com.atguigu.tingshu.model.album.BaseCategory1;
-import com.atguigu.tingshu.model.album.BaseCategory2;
-import com.atguigu.tingshu.model.album.BaseCategoryView;
+import com.atguigu.tingshu.model.album.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,5 +93,24 @@ public class BaseCategoryServiceImpl extends ServiceImpl<BaseCategory1Mapper, Ba
 	public BaseCategoryView getCategoryView(Long category3Id) {
 		BaseCategoryView baseCategoryView = baseCategoryViewMapper.selectById(category3Id);
 		return baseCategoryView;
+	}
+
+	@Override
+	public List<BaseCategory3> selectTopBaseCategory3(Long category1Id) {
+		LambdaQueryWrapper<BaseCategory2> wrapper2 = new LambdaQueryWrapper<>();
+		wrapper2.eq(BaseCategory2::getCategory1Id, category1Id);  // 条件：category1Id 等于传入值
+		List<BaseCategory2> baseCategory2List = baseCategory2Mapper.selectList(wrapper2);  // 执行查询，返回列表
+
+		List<Long> collect = baseCategory2List.stream().map(BaseCategory2::getId)
+				.collect(Collectors.toList());
+
+		LambdaQueryWrapper<BaseCategory3> wrapper3 = new LambdaQueryWrapper<>();
+		wrapper3.in(BaseCategory3::getCategory2Id,collect);
+		wrapper3.eq(BaseCategory3::getIsTop,1);
+		wrapper3.last(" limit 7");                                     // SQL 尾部追加限制：最多 7 条
+		List<BaseCategory3> baseCategory3List = baseCategory3Mapper.selectList(wrapper3); // 查询
+		return baseCategory3List;                                       // 返回结果
+
+
 	}
 }

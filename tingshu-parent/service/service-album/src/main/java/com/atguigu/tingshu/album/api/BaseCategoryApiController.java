@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.atguigu.tingshu.album.service.BaseCategoryService;
 import com.atguigu.tingshu.common.result.Result;
 import com.atguigu.tingshu.model.album.BaseAttribute;
+import com.atguigu.tingshu.model.album.BaseCategory3;
 import com.atguigu.tingshu.model.album.BaseCategoryView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -56,6 +57,25 @@ public class BaseCategoryApiController {
 		//因为视图，id就是三级分类id
 		BaseCategoryView baseCategoryView = baseCategoryService.getCategoryView(category3Id);
 		return Result.ok(baseCategoryView) ;
+	}
+
+	/**
+	 * 根据一级分类Id 查询置顶频道页的三级分类列表
+	 * @param category1Id
+	 * @return
+	 */
+	/**
+	 * 根据一级分类Id 查询置顶频道页的三级分类列表
+	 * @param category1Id
+	 * @return
+	 */
+	@Operation(summary = "获取一级分类下置顶到频道页的三级分类列表")
+	@GetMapping("findTopBaseCategory3/{category1Id}")
+	public Result<List<BaseCategory3>>
+	findTopBaseCategory3(@PathVariable Long category1Id) {
+		List<BaseCategory3> list =
+				baseCategoryService.selectTopBaseCategory3(category1Id);
+		return Result.ok(list);
 	}
 }
 

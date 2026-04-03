@@ -8,6 +8,8 @@ import com.atguigu.tingshu.album.service.AlbumAttributeValueService;
 import com.atguigu.tingshu.album.service.AlbumInfoService;
 import com.atguigu.tingshu.common.constant.SystemConstant;
 import com.atguigu.tingshu.common.execption.GuiguException;
+import com.atguigu.tingshu.common.rabbit.constant.MqConst;
+import com.atguigu.tingshu.common.rabbit.service.RabbitService;
 import com.atguigu.tingshu.model.album.AlbumAttributeValue;
 import com.atguigu.tingshu.model.album.AlbumInfo;
 import com.atguigu.tingshu.model.album.AlbumStat;
@@ -49,6 +51,9 @@ public class AlbumInfoServiceImpl extends ServiceImpl<AlbumInfoMapper, AlbumInfo
 
 	@Autowired
 	private TrackInfoMapper trackInfoMapper;
+
+	@Autowired
+	private RabbitService rabbitService;
 
 	@Transactional
 	@Override
@@ -94,6 +99,13 @@ public class AlbumInfoServiceImpl extends ServiceImpl<AlbumInfoMapper, AlbumInfo
 		this.saveAlbumStat(albumInfo.getId(),SystemConstant.ALBUM_STAT_SUBSCRIBE);
 		this.saveAlbumStat(albumInfo.getId(),SystemConstant.ALBUM_STAT_BROWSE);
 		this.saveAlbumStat(albumInfo.getId(),SystemConstant.ALBUM_STAT_COMMENT);
+
+		String isOpen = albumInfo.getIsOpen();
+		if (isOpen.equals("1")){
+			rabbitService.sendMessage(MqConst.EXCHANGE_ALBUM,
+					MqConst.ROUTING_ALBUM_UPPER,
+					albumInfo.getId());
+		}
 	}
 
 	@Override
@@ -119,6 +131,10 @@ public class AlbumInfoServiceImpl extends ServiceImpl<AlbumInfoMapper, AlbumInfo
 		LambdaQueryWrapper<AlbumStat> lambdaQueryWrapper2 = new LambdaQueryWrapper<>();
 		lambdaQueryWrapper2.eq(AlbumStat::getAlbumId,removeId);
 		albumStatMapper.delete(lambdaQueryWrapper2);
+
+//		使用rabbitmq下架
+		rabbitService.sendMessage(MqConst.EXCHANGE_ALBUM,
+				MqConst.ROUTING_ALBUM_LOWER,removeId);
 	}
 
 	@Override
