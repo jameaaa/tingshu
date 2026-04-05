@@ -4,8 +4,10 @@ import com.alibaba.fastjson.JSONObject;
 import com.atguigu.tingshu.album.service.BaseCategoryService;
 import com.atguigu.tingshu.common.result.Result;
 import com.atguigu.tingshu.model.album.BaseAttribute;
+import com.atguigu.tingshu.model.album.BaseCategory1;
 import com.atguigu.tingshu.model.album.BaseCategory3;
 import com.atguigu.tingshu.model.album.BaseCategoryView;
+import com.atguigu.tingshu.vo.search.AlbumInfoIndexVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,6 +78,30 @@ public class BaseCategoryApiController {
 		List<BaseCategory3> list =
 				baseCategoryService.selectTopBaseCategory3(category1Id);
 		return Result.ok(list);
+	}
+
+	/**
+	 * 根据一级分类Id 获取全部数据
+	 * @param category1Id
+	 * @return
+	 */
+	@Operation(summary = "根据一级分类id获取全部分类信息")
+	@GetMapping("getBaseCategoryList/{category1Id}")
+	public Result<JSONObject> getBaseCategoryList(@PathVariable Long category1Id){
+		JSONObject jsonObject = baseCategoryService.getBaseCategoryListByCategory1Id(category1Id);
+		return Result.ok(jsonObject);
+	}
+
+	/**
+	 * 查询所有的一级分类数据
+	 * @return
+	 */
+	@Operation(summary = "查询所有的一级分类信息")
+	@GetMapping("findAllCategory1")
+	public Result<List<BaseCategory1>> findAllCategory1() {
+		// 获取所有的一级分类数据
+		List<BaseCategory1> baseCategory1List = baseCategoryService.findAllCategory1();
+		return Result.ok(baseCategory1List);
 	}
 }
 

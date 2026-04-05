@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.atguigu.tingshu.album.mapper.*;
 import com.atguigu.tingshu.album.service.BaseCategoryService;
 import com.atguigu.tingshu.model.album.*;
+import com.atguigu.tingshu.vo.search.AlbumInfoIndexVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -113,4 +114,67 @@ public class BaseCategoryServiceImpl extends ServiceImpl<BaseCategory1Mapper, Ba
 
 
 	}
+
+	@Override
+	public JSONObject getBaseCategoryListByCategory1Id(Long category1Id) {
+		//1 根据一级分类id查询一级分类数据
+		// 把一级分类数据封装到JSONObject
+		BaseCategory1 baseCategory1 = baseCategory1Mapper.selectById(category1Id);
+		JSONObject category1 = new JSONObject();
+		category1.put("categoryId", category1Id);
+		category1.put("categoryName", baseCategory1.getName());
+
+		//2 根据一级分类id查询下面所有二级和三级数据，查询视图实现
+		LambdaQueryWrapper<BaseCategoryView> wrapper = new LambdaQueryWrapper<>();
+		wrapper.eq(BaseCategoryView::getCategory1Id, category1Id);
+		List<BaseCategoryView> baseCategoryViewList = baseCategoryViewMapper.selectList(wrapper);
+
+		//3 把第二步查询数据，根据二级分类id进行分组，返回map集合
+		// map的key是二级分类id，map的value是每组数据
+		Map<Long, List<BaseCategoryView>> map =
+				baseCategoryViewList.stream().collect(
+						Collectors.groupingBy(BaseCategoryView::getCategory2Id)
+				);
+
+		//4 遍历map集合，封装二级分类数据，最终把二级集合放到一级分类里面
+		// 创建集合封装多个二级分类
+		List<JSONObject> category2Child = new ArrayList<>();
+		map.forEach((k, v) -> {
+			Long categoryId2 = k;
+			List<BaseCategoryView> baseCategoryViewList2 = v;
+
+			//封装二级分类数据
+			JSONObject category2 = new JSONObject();
+			category2.put("categoryId", categoryId2);
+			category2.put("categoryName", baseCategoryViewList2.get(0).getCategory2Name());
+
+			//5 封装三级，把三级放到二级分类里面
+			// List<BaseCategoryView> -- List<JSONObject>
+			List<JSONObject> category3Child = new ArrayList<>();
+			baseCategoryViewList2.stream().forEach(category3View -> {
+				JSONObject category3 = new JSONObject();
+				category3.put("categoryId", category3View.getCategory3Id());
+				category3.put("categoryName", category3View.getCategory3Name());
+				category3Child.add(category3);
+			});
+
+			//把三级数据集合放到二级里面
+			category2.put("categoryChild", category3Child);
+
+			//多个二级分类放到集合里面
+			category2Child.add(category2);
+		});
+
+			//把二级数据list集合放到一级分类里面
+		category1.put("categoryChild", category2Child);
+
+		return category1;
+	}
+
+	@Override
+	public List<BaseCategory1> findAllCategory1() {
+		List<BaseCategory1> category1List = baseCategory1Mapper.selectList(null);
+		return category1List;
+	}
+
 }

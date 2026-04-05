@@ -18,6 +18,7 @@ import com.atguigu.tingshu.query.album.AlbumInfoQuery;
 import com.atguigu.tingshu.vo.album.AlbumAttributeValueVo;
 import com.atguigu.tingshu.vo.album.AlbumInfoVo;
 import com.atguigu.tingshu.vo.album.AlbumListVo;
+import com.atguigu.tingshu.vo.album.AlbumStatVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -202,6 +203,11 @@ public class AlbumInfoServiceImpl extends ServiceImpl<AlbumInfoMapper, AlbumInfo
 		wrapper.eq(AlbumAttributeValue::getAlbumId,albumId);
 		List<AlbumAttributeValue> albumAttributeValues = albumAttributeValueMapper.selectList(wrapper);
 		return albumAttributeValues;
+	}
+
+	@Override
+	public AlbumStatVo getAlbumStatVoByAlbumId(Long albumId) {
+		return albumStatMapper.getAlbumStatVoByAlbumId(albumId);
 	}
 
 	public void saveAlbumStat(Long albumId,String statType){

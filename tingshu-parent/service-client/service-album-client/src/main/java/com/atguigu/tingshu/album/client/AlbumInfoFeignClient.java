@@ -5,6 +5,7 @@ import com.atguigu.tingshu.common.result.Result;
 import com.atguigu.tingshu.model.album.AlbumAttributeValue;
 import com.atguigu.tingshu.model.album.AlbumInfo;
 import com.atguigu.tingshu.model.album.BaseCategoryView;
+import com.atguigu.tingshu.vo.album.AlbumStatVo;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +21,9 @@ import java.util.Map;
  */
 @FeignClient(value = "service-album", fallback = AlbumInfoDegradeFeignClient.class)
 public interface AlbumInfoFeignClient {
+
+    @GetMapping("api/album/albumInfo//getAlbumStatVo/{albumId}")
+    Result<AlbumStatVo> getAlbumStatVo(@PathVariable("albumId") Long albumId);
 
     @GetMapping("api/album/albumInfo/getAlbumInfo/{albumId}")
     Result<AlbumInfo> getAlbumInfo(@PathVariable("albumId") Long albumId);

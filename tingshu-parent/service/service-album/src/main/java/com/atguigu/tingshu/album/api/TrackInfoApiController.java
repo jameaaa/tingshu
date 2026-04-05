@@ -4,8 +4,10 @@ import com.atguigu.tingshu.album.service.TrackInfoService;
 import com.atguigu.tingshu.album.service.VodService;
 import com.atguigu.tingshu.common.login.GuiguLogin;
 import com.atguigu.tingshu.common.result.Result;
+import com.atguigu.tingshu.common.util.AuthContextHolder;
 import com.atguigu.tingshu.model.album.TrackInfo;
 import com.atguigu.tingshu.query.album.TrackInfoQuery;
+import com.atguigu.tingshu.vo.album.AlbumTrackListVo;
 import com.atguigu.tingshu.vo.album.TrackInfoVo;
 import com.atguigu.tingshu.vo.album.TrackListVo;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -89,6 +91,22 @@ public class TrackInfoApiController {
 		trackInfoService.updateTrackInfo(trackId,trackInfoVo);
 		return Result.ok();
 	}
+
+
+	@GuiguLogin(required = false)
+	@Operation(summary = "获取专辑声音分页列表")
+	@GetMapping("findAlbumTrackPage/{albumId}/{page}/{limit}")
+	public Result<IPage<AlbumTrackListVo>> findAlbumTrackPage(
+			@PathVariable Long albumId,
+			@PathVariable Long page,
+			@PathVariable Long limit) {
+		//用户id
+		Long userId = AuthContextHolder.getUserId();
+		Page<AlbumTrackListVo> pageParam = new Page(page, limit);
+		IPage<AlbumTrackListVo> pageModel = trackInfoService.findAlbumTrackPage(pageParam, albumId, userId);
+		return Result.ok(pageModel);
+	}
+
 
 
 

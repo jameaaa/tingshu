@@ -11,22 +11,24 @@ import co.elastic.clients.elasticsearch._types.query_dsl.TermsQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.TermsQueryField;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.search.CompletionSuggest;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.elasticsearch.core.search.HitsMetadata;
+import co.elastic.clients.elasticsearch.core.search.Suggestion;
 import com.alibaba.fastjson.JSON;
 import com.atguigu.tingshu.album.client.AlbumInfoFeignClient;
 import com.atguigu.tingshu.album.client.CategoryFeignClient;
 import com.atguigu.tingshu.common.result.Result;
-import com.atguigu.tingshu.model.album.AlbumAttributeValue;
-import com.atguigu.tingshu.model.album.AlbumInfo;
-import com.atguigu.tingshu.model.album.BaseCategory3;
-import com.atguigu.tingshu.model.album.BaseCategoryView;
+import com.atguigu.tingshu.common.util.PinYinUtils;
+import com.atguigu.tingshu.model.album.*;
 import com.atguigu.tingshu.model.search.AlbumInfoIndex;
 import com.atguigu.tingshu.model.search.AttributeValueIndex;
 
+import com.atguigu.tingshu.model.search.SuggestIndex;
 import com.atguigu.tingshu.query.search.AlbumIndexQuery;
 
 import com.atguigu.tingshu.search.repository.AlbumlnfoIndexrepository;
+import com.atguigu.tingshu.search.repository.SuggestIndexRepository;
 import com.atguigu.tingshu.search.service.SearchService;
 import com.atguigu.tingshu.user.client.UserInfoFeignClient;
 import com.atguigu.tingshu.vo.search.AlbumInfoIndexVo;
@@ -36,6 +38,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.service.RequestBodyService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.elasticsearch.core.suggest.Completion;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
@@ -69,6 +73,12 @@ public class SearchServiceImpl implements SearchService {
     private ElasticsearchClient elasticsearchCatClient;
     @Autowired
     private RequestBodyService requestBodyBuilder;
+
+    @Autowired
+    private SuggestIndexRepository suggestIndexRepository;
+
+    @Autowired
+    private ElasticsearchClient elasticsearchClient;
 
 
     @Override
@@ -153,6 +163,21 @@ public class SearchServiceImpl implements SearchService {
 
         //3 调用AlbumInfoIndexRepository的save方法实现添加
         albumInfoIndexRepository.save(albumInfoIndex);
+
+        //添加数据到suggestinfo索引库，后面实现自动补全
+        SuggestIndex suggestIndex = new SuggestIndex();
+        //id
+        suggestIndex.setId(UUID.randomUUID().toString().replaceAll("-",""));
+        //专辑标题
+        suggestIndex.setTitle(albumInfoIndex.getAlbumTitle());
+        //标题中文
+        suggestIndex.setKeyword(new Completion(new String[]{albumInfoIndex.getAlbumTitle()}));
+        //中文的完整汉语拼音，比如xiaoshuo
+        suggestIndex.setKeywordPinyin(new Completion(new String[]{PinYinUtils.toHanyuPinyin(albumInfoIndex.getAlbumTitle())}));
+        //中文的汉语拼音首字母，比如xs
+        suggestIndex.setKeywordSequence(new Completion(new String[]{PinYinUtils.getFirstLetter(albumInfoIndex.getAlbumTitle())}));
+
+        this.suggestIndexRepository.save(suggestIndex);
     }
 
     @Override
@@ -249,12 +274,129 @@ public class SearchServiceImpl implements SearchService {
             //  将map 添加到集合中
             result.add(map);
         });
-Object
         return result;
     }
 
+    @Override
+    public List<String> completeSuggest(String keyword) throws IOException {
+        SearchRequest.Builder requestBuilder = new SearchRequest.Builder();
+    //dsl语句
+        requestBuilder.index("suggestinfo").suggest(
+                s -> s.suggesters("suggestionKeyword",
+                                f -> f.prefix(keyword).completion(
+                                        c -> c.field("keyword")
+                                                .skipDuplicates(true)
+                                                .size(10)
+                                                .fuzzy(f1 -> f1.fuzziness("auto"))))
+                        .suggesters("suggestionkeywordPinyin",
+                                f -> f.prefix(keyword).completion(
+                                        c -> c.field("keywordPinyin")
+                                                .skipDuplicates(true)
+                                                .size(10)
+                                                .fuzzy(f1 -> f1.fuzziness("auto"))))
+                        .suggesters("suggestionkeywordSequence",
+                                f -> f.prefix(keyword).completion(
+                                        c -> c.field("keywordSequence")
+                                                .skipDuplicates(true)
+                                                .size(10)
+                                                .fuzzy(z -> z.fuzziness("auto"))
+                                ))
+        );
+    //调用elasticsearchClient里面方法搜索
+        SearchResponse<SuggestIndex> response =
+                elasticsearchClient.search(requestBuilder.build(), SuggestIndex.class);
+
+        HashSet<String> titleSet = new HashSet<>();
+        titleSet.addAll(this.parseResultData(response,"suggestionKeyword"));
+        titleSet.addAll(this.parseResultData(response,"suggestionkeywordPinyin"));
+        titleSet.addAll(this.parseResultData(response,"suggestionkeywordSequence"));
+
+    //如果查询Completion没有达到10条匹配，根据title做普通匹配
+        if(titleSet.size() < 10) {
+            SearchResponse<SuggestIndex> searchResponse =
+                    elasticsearchClient.search(s -> s.index("suggestinfo")
+                                    .query(f -> f.match(m -> m.field("title").query(keyword))),
+                            SuggestIndex.class);
+            //  从查询结果集中获取数据
+            for (Hit<SuggestIndex> hit : response.hits().hits()) {
+                //  获取数据结果
+                SuggestIndex suggestIndex = hit.source();
+                //  获取titile
+                titleSet.add(suggestIndex.getTitle());
+                //  判断当前这个集合的长度.
+                if (titleSet.size() == 10){
+                    break;
+                }
+            }
+        }
+        return new ArrayList<>(titleSet);
+    }
+
+    @Autowired
+    private RedisTemplate redisTemplate;
+    @Override
+    public void updateLatelyAlbumRanking() throws IOException {
+        Result<List<BaseCategory1>> result = categoryFeignClient.findAllCategory1();
+        List<BaseCategory1> category1List = result.getData();
+        Assert.notNull(category1List,"一级分类集合为空");
+
+        //2 把所有一级分类list遍历，得到每个一级分类
+        for (BaseCategory1 category1 : category1List) {
+            //获取一级分类id
+            Long category1Id = category1.getId();
+
+            //创建数组，定义好排序字段
+            String[] rankingDimensionArray =
+                    new String[]{"hotScore", "playStatNum",
+                            "subscribeStatNum", "buyStatNum", "commentStatNum"};
+            //把数组遍历，得到每个排序字段
+            //3 dsl语句，根据一级分类id + 排序字段查询排行榜数据
+            for (String ranging : rankingDimensionArray) {
+                SearchRequest.Builder builder = new SearchRequest.Builder();
+                builder.index("albuminfo")
+                        .query(
+                                q -> q.term(t -> t.field("category1Id").value(category1Id)))
+                        .sort(s -> s.field(s1 -> s1.field(ranging).order(SortOrder.Desc)))
+                        .size(10);
+                SearchResponse<AlbumInfoIndex> response = elasticsearchCatClient.search(builder.build(), AlbumInfoIndex.class);
+
+
+            List<AlbumInfoIndex> albumInfoIndexList = response.hits().hits().stream().map(Hit::source).collect(Collectors.toList());
+            //放到redis里面 hash类型
+            // hash类型 key：一级分类id    field：排序字段   value：专辑数据
+            //4 把查询专辑排行榜数据放到redis的hash类型里面
+            String rangKey = "ranking:" + category1Id;
+            //redisTemplate.boundHashOps(category1).put(ranging,albumInfoIndexList);
+            redisTemplate.opsForHash().put(rangKey, ranging, albumInfoIndexList);
+            }
+        }
+    }
+
+    @Override
+    public List<AlbumInfoIndexVo> findRankingList(Long category1Id, String dimension) {
+        return (List<AlbumInfoIndexVo>) redisTemplate.boundHashOps("ranking:" + category1Id).get(dimension);
+    }
+
+    //处理结果
+    public List<String> parseResultData(SearchResponse<SuggestIndex> response,
+                                         String suggestionKeyword) {
+        List<String> suggestList = new ArrayList<>();
+        Map<String, List<Suggestion<SuggestIndex>>> map = response.suggest();
+        //根据名称获取值
+        List<Suggestion<SuggestIndex>> suggestions = map.get(suggestionKeyword);
+        suggestions.forEach(item -> {
+            CompletionSuggest<SuggestIndex> completionSuggest = item.completion();
+            completionSuggest.options().forEach(it -> {
+                SuggestIndex suggestIndex = it.source();
+                suggestList.add(suggestIndex.getTitle());
+            });
+        });
+        //  返回集合列表
+        return suggestList;
+    }
+
     //    获取elastic返回结果中的数据
-    private AlbumSearchResponseVo parseSearchReuslt(SearchResponse<AlbumInfoIndex> searchResponse) {
+    public AlbumSearchResponseVo parseSearchReuslt(SearchResponse<AlbumInfoIndex> searchResponse) {
         AlbumSearchResponseVo albumSearchResponseVo =new AlbumSearchResponseVo();
         HitsMetadata<AlbumInfoIndex> hits = searchResponse.hits();
         long value = hits.total().value();
@@ -282,7 +424,7 @@ Object
     }
 
     // 构建dsl语句，返回SearchRequest对象
-    private SearchRequest buildQueryDsl(AlbumIndexQuery albumIndexQuery) {
+    public SearchRequest buildQueryDsl(AlbumIndexQuery albumIndexQuery) {
         // 创建SearchRequestBuilder
         SearchRequest.Builder requestBuilder = new SearchRequest.Builder();
         // requestBuilder构建dsl语句
