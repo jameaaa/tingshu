@@ -1,6 +1,8 @@
 package com.atguigu.tingshu.album.api;
 
 import com.atguigu.tingshu.album.service.AlbumInfoService;
+import com.atguigu.tingshu.common.constant.RedisConstant;
+import com.atguigu.tingshu.common.execption.GuiguException;
 import com.atguigu.tingshu.common.result.Result;
 import com.atguigu.tingshu.common.util.AuthContextHolder;
 import com.atguigu.tingshu.model.album.AlbumAttributeValue;
@@ -13,6 +15,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.redisson.api.RBloomFilter;
+import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -45,8 +49,14 @@ public class AlbumInfoApiController {
 	}
 
 //	根据专辑id获取专辑信息
+	@Autowired
+	private RedissonClient redissonClient;
 	@GetMapping("getAlbumInfo/{albumId}")
 	public Result<AlbumInfo> getAlbumInfo(@PathVariable Long albumId){
+		RBloomFilter<Object> bloomFilter = redissonClient.getBloomFilter(RedisConstant.ALBUM_BLOOM_FILTER);
+		if (!bloomFilter.contains(albumId)){
+			throw new GuiguException(228,"专辑不存在！");
+		}
 		AlbumInfo albumInfo =albumInfoService.getAlbumInfo(albumId);
 		return Result.ok(albumInfo);
 	}
